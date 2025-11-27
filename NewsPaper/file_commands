@@ -1,0 +1,47 @@
+from news.models import *
+user1 = User.objects.create_user('Ivan')
+user2 = User.objects.create_user('Ann')
+auth1 = Author.objects.create(author = user1) 
+auth2 = Author.objects.create(author = user2, rating_user = 5) 
+auth1.rating_user = 3
+auth1.save()
+category = Category(name = 'Ужасы')
+category2 = Category(name = 'Драма')  
+category3 = Category(name = 'Математика') 
+category4 = Category(name = 'Растения')  
+category.save()
+category2.save() 
+category3.save() 
+category4.save() 
+post1 = Post.objects.create(author = auth1, topic = 'NW', heading = 'Новый фильм', text = 'Легендарная «Техасская резня бензопилой» была снята поколением молодых и независимых, произведя революцию в жанре. Тошнотворная эстетика фильма поражает и поныне: психически неуравновешенные людоеды, южная готика с ландшафтами юга Америки, хлесткие и обескураживающие эпизоды насилия, мастеровито снятые ручной камерой, – уже этого достаточно, чтобы сорвать нижнюю челюсть при первом просмотре. Но не стоит так бояться: работа Тоуба Хупера – это еще абсурдистская комедия, где кошмар соседствует с весьма специфическим и злорадным юмором.', rating_topic = 4)                                   
+post1.category.add(category)
+post1.category.add(category2)
+post2 =Post.objecteate(author = auth1, topic = 'AR', heading = 'Ряды фурье', text = 'это способ представления сложной функции суммой более простых, в частности синусов и косинусов с разными частотами и амплитудами. Назван в честь французского математика Жана-Батиста Жозефа Фурье (1768–1830)', rating_topic = 3)
+post2.category.add(category3)
+post3 = Post.objects.create(author= auth2, topic = 'AR', heading ='Биология' , text = 'Латинское название Insecta Linnaeus, 1758 имеет формальное авторство Карла Линнея в силу правил Международного кодекса зоологической номенклатуры, согласно которому дата выхода 10-го издания линнеевской «Системы природы» (1758) является исходной датой приоритета для всех названий зоологических таксонов. Применительно к типифицированным названиям видов, родов, семейств и промежуточных между ними действуют правила Международного кодекса зоологической номенклатуры, но на такие нетипифицированные названия, как Insecta, они не распространяются. В результате этого в научной литературе использовали название «Insecta» для самых разных таксонов. Исходно, со времён Аристотеля, это название относилось к наземным членистоногим (шестиногим, паукообразным и другим), но не к ракообразным. Линней поместил ракообразных в класс Insecta, так что Insecta по Линнею приблизительно соответствует нынешнему таксону Arthropoda (членистоногие)[10]. Ж. Б. Ламарк относил к классу Insecta только крылатых насекомых, да и то не всех. Прочие авторы использовали название «Insecta» в том или ином значении, промежуточном между линнеевским и ламарковским. Наиболее традиционным является использование названия «Insecta» (Уильям Элфорд Лич, 1815) — в значении шестиногие; но и в современной научной литературе название «Insecta» употребляют не менее чем в трёх или четырёх разных значениях[10]. Термин Hexapoda (шестиногие) используется как ещё одно обозначение Insecta, особенно в тех случаях, когда примитивные бескрыл')  
+post3.category.add(category4)
+comment1 = Comment.objects.create(post = post1, user = user1, text = 'Супер классный фильм', rating_comment = 4) 
+comment2 = Comment.objects.create(post = post2, user = user2, text = 'Математика все же сложная штука!', rating_comment = 5)
+comment3 = Comment.objects.create(post = post2, user = user1, text = 'все понятно, интегралы фурье тоже интересные!', rating_comment = 4)
+comment4 = Comment.objects.create(post = post3, user = User.objects.create_user('jile'), text = 'Не лучшая статья', rating_comment = 2)
+post2.rating_topic
+post2.like()
+post2.rating_topic
+post1.rating_topic
+post1.dislike()
+post1.rating_topic
+comment1.dislike() 
+comment2.dislike() 
+comment3.like()    
+comment4.dislike()
+auth1.rating_user
+auth1.update_rating()
+auth2.update_rating()
+User.objects.get(pk = Author.objects.all().order_by('-rating_user').values('author_id').first()['author_id'])
+Author.objects.all().order_by('-rating_user').values('rating_user').first()['rating_user']
+best_post = Post.objects.select_related('author__author').order_by('-rating_topic').first()
+
+(f"{best_post.time_in} | {best_post.author.author.username} | "f"Рейтинг: {best_post.rating_topic} | {best_post.heading} | "f"{best_post.preview()}")
+post_f = Post.objects.all().order_by('-rating_topic').first() 
+post_f.pk
+comments.all().values('date','user_id','rating_comment','text') 

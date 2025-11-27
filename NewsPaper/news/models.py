@@ -1,0 +1,74 @@
+from django.db import models
+from .resource import *
+from django.contrib.auth.models import User
+from django.core.validators import MinValueValidator, MaxValueValidator
+# Create your models here.
+class Author(models.Model):
+    author = models.OneToOneField(User, on_delete=models.CASCADE)
+    rating_user = models.IntegerField(default=0)
+    
+    def update_rating(self):
+        total_comments_post = 0.0
+        posts = self.posts.all()
+        total_rating_post = sum(post.rating_topic for post in posts) # Полный рейтинг к статьям автора
+        total_rating_post *= 3 # суммарный рейтинг каждой статьи автора умножается на 3;
+        print([comment.rating_comment for comment in post.comment_set.all()] for post in posts)
+        for post in posts:
+            for comment in post.comment_set.all():
+                total_comments_post += comment.rating_comment
+        # all_comments_authors_post = sum([comment.rating_comment for comment in post.comment_set.all()] for post in posts) # суммарный рейтинг всех комментариев к статьям автора.
+        all_comments_authors_post = total_comments_post
+        ratings_author = self.author.comment_set.all()
+        total_ratings_author = sum(comment_auth.rating_comment for comment_auth in ratings_author)
+        #суммарный рейтинг всех комментариев автора;
+        self.rating_user = total_rating_post + all_comments_authors_post + total_ratings_author
+        self.save()
+
+
+
+class Category(models.Model):
+    name = models.CharField(max_length=255, unique=True)
+
+class Post(models.Model):
+    author = models.ForeignKey(Author, on_delete=models.CASCADE, related_name='posts')
+    topic = models.CharField(choices=all_topics)
+    time_in = models.DateTimeField(auto_now_add=True)
+    category = models.ManyToManyField(Category, through='PostCategory')
+    heading = models.TextField()
+    text = models.TextField()
+    rating_topic = models.IntegerField(validators=[MinValueValidator(0), MaxValueValidator(5)],
+default=0
+)
+    def like(self):
+        if self.rating_topic < 5:
+            self.rating_topic += 1
+            self.save()
+    def dislike(self):
+        if self.rating_topic > 0:
+            self.rating_topic -= 1
+            self.save()
+    def preview(self):
+        return self.text[:124] + '...'
+
+class PostCategory(models.Model):
+    post = models.ForeignKey(Post, on_delete=models.CASCADE)
+    category = models.ForeignKey(Category, on_delete=models.CASCADE)
+
+
+class Comment(models.Model):
+    post = models.ForeignKey(Post, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    text = models.TextField()
+    date = models.DateTimeField(auto_now_add=True)
+    rating_comment = models.IntegerField(validators=[MinValueValidator(0), MaxValueValidator(5)],
+default=0)
+    
+    def like(self):
+        if self.rating_comment < 5:
+            self.rating_comment += 1
+            self.save()
+    def dislike(self):
+        if self.rating_comment > 0:
+            self.rating_comment -= 1
+            self.save()
+
