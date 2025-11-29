@@ -1,0 +1,19 @@
+<!--  наследуемся от шаблона default.html, который мы создавали для flatpages -->
+{% extends 'flatpages/default.html' %} 
+{% load custom_filters %}
+<!-- Название у нас будет products -->
+{% block title %}
+Posts
+{% endblock title %}
+ 
+<!-- В контенте на странице мы выводим все товары -->
+{% block content %}
+    <h2> Количесво новостей: {{ posts|length }}</h2>
+    {% for post in posts %}
+        <h3>{{ post.heading|censor }}</h3>
+        <h3>{{ post.time_in|date:'d M Y' }}</h3>
+        <h3>{{ post.text|truncatewords:20|censor}}</h3>
+    {% endfor %}
+<!-- <h1>Все новости</h1> -->
+<!-- {{ posts }} -->
+{% endblock content %}
