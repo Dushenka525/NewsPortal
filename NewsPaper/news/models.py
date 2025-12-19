@@ -2,6 +2,7 @@ from django.db import models
 from .resource import *
 from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator, MaxValueValidator
+from django.urls import reverse
 # Create your models here.
 class Author(models.Model):
     author = models.OneToOneField(User, on_delete=models.CASCADE)
@@ -52,6 +53,9 @@ default=0
     
     def __str__(self):
         return f'{self.heading}: {self.text[:20]}'
+
+    def get_absolute_url(self):
+        return reverse('post_detail', kwargs={"pk": self.pk})
 
 class PostCategory(models.Model):
     post = models.ForeignKey(Post, on_delete=models.CASCADE)
