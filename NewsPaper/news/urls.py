@@ -1,6 +1,6 @@
 from django.urls import path
 # Импортируем созданное нами представление
-from .views import PostsList, PostDetail,Post_Search_List, NewsCreateView, ArticleCreateView
+from .views import PostsList, PostDetail,Post_Search_List
 from . import views
 
 
@@ -13,8 +13,8 @@ from . import views
 
 urlpatterns = [
     path('', PostsList.as_view(), name = 'post_list'),
-    path('<int:pk>', PostDetail.as_view(), name = 'post_detail'),
-    path('search', Post_Search_List.as_view(), name = 'post_search_list'),
+    path('<int:pk>/', PostDetail.as_view(), name = 'post_detail'),
+    path('search/', Post_Search_List.as_view(), name = 'post_search_list'),
     # Новости
     path('news/create/', views.NewsCreateView.as_view(), name='news_create'),
     path('news/<int:pk>/edit/', views.NewsUpdateView.as_view(), name='news_edit'),

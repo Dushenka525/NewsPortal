@@ -1,0 +1,71 @@
+{% extends "base.html" %}  <!-- или "main.html", если вы используете main.html -->
+{% load i18n %}
+{% load socialaccount %}
+
+{% block content %}
+<h1>{% trans "Вход" %}</h1>
+
+<!-- Форма входа -->
+<form method="POST" action="{% url 'account_login' %}">
+  {% csrf_token %}
+  
+  {% if form.non_field_errors %}
+  <div style="color: red;">
+    {{ form.non_field_errors }}
+  </div>
+  {% endif %}
+  
+  <div>
+    <label for="id_login">{% trans "Имя пользователя или Email" %}</label>
+    {{ form.login }}
+    {{ form.login.errors }}
+  </div>
+  
+  <div>
+    <label for="id_password">{% trans "Пароль" %}</label>
+    {{ form.password }}
+    {{ form.password.errors }}
+  </div>
+  
+  <div>
+    <label>
+      {{ form.remember }} {% trans "Запомнить меня" %}
+    </label>
+  </div>
+  
+  <button type="submit">{% trans "Войти" %}</button>
+  
+  {% if redirect_field_value %}
+  <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
+  {% endif %}
+</form>
+
+<!-- Ссылки -->
+<p>
+  <a href="{% url 'account_reset_password' %}">{% trans "Забыли пароль?" %}</a>
+</p>
+
+<!-- КНОПКА GOOGLE - ТО, ЧТО ВЫ ХОТИТЕ! -->
+{% get_providers as socialaccount_providers %}
+{% if socialaccount_providers %}
+<div style="margin: 20px 0; padding: 20px 0; border-top: 1px solid #ccc;">
+  <p>{% trans "Или войти через:" %}</p>
+  
+  {% for provider in socialaccount_providers %}
+    {% if provider.id == "google" %}
+    <a href="{% provider_login_url provider.id %}" 
+       style="display: inline-block; padding: 12px 24px; background: #fff; border: 1px solid #ddd; border-radius: 4px; text-decoration: none; color: #444;">
+      <img src="https://img.icons8.com/color/16/000000/google-logo.png" alt="" style="vertical-align: middle; margin-right: 8px;">
+      {% trans "Войти через Google" %}
+    </a>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Регистрация -->
+<p>
+  {% trans "Нет аккаунта?" %} 
+  <a href="{% url 'account_signup' %}">{% trans "Зарегистрируйтесь" %}</a>
+</p>
+{% endblock %}

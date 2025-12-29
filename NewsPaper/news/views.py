@@ -5,6 +5,7 @@ from django.views.generic import ListView, DetailView, CreateView, UpdateView, D
 from .filters import PostFilter
 from .models import Post
 from .forms import PostForm
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 
 
 class PostsList(ListView):
@@ -62,11 +63,14 @@ class Post_Search_List(ListView):
         return context
 
 
-class NewsCreateView(CreateView):
+class NewsCreateView(PermissionRequiredMixin,CreateView):
+    permission_required = ('news.add_post', )
+
     model = Post
     template_name = 'post_edit.html'
     form_class = PostForm
     success_url = ''
+
     def form_valid(self, form):
         post = form.save(commit=False)
         post.topic = 'NW'
@@ -74,26 +78,34 @@ class NewsCreateView(CreateView):
 
 
 
-class ArticleCreateView(CreateView):
+class ArticleCreateView(PermissionRequiredMixin, CreateView):
+    permission_required = ('news.add_post', )
+
     model = Post
     template_name = 'post_edit.html'
     form_class = PostForm
+
     def form_valid(self, form):
         post = form.save(commit=False)
         post.topic = 'AR'
         return super().form_valid(form)
     
-class ArticleUpdateView(UpdateView):
+class ArticleUpdateView(LoginRequiredMixin,PermissionRequiredMixin, UpdateView):
+    permission_required = ('news.change_post', )
     model = Post
     template_name = 'post_edit.html'
     form_class = PostForm
+
+    # login_url = ''
     def get_queryset(self):
         # Фильтруем по типу
         return super().get_queryset().filter(topic='AR')
     
-class NewsUpdateView(UpdateView):
+class NewsUpdateView(LoginRequiredMixin,PermissionRequiredMixin, UpdateView):
+    permission_required = ('news.change_post', )
     model = Post
     template_name = 'post_edit.html'
+
     form_class = PostForm
     def get_queryset(self):
         # Фильтруем по типу
