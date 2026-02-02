@@ -21,15 +21,26 @@ Posts
                <td>Название</td>
                <td>Время</td>
                <td>Содержание</td>
+               <td>Категория</td>
            </tr>
 
         {% for post in posts %}
            <tr>
                <td>{{ post.heading|censor }}</td>
                <td>{{ post.time_in|date:'d M Y' }}</td>
-               <td>{{ post.text|truncatewords:20|censor}}</td>
+               <td>{{ post.text|truncatewords:20|censor }}</td>
+                <td>
+                    {% if post.category.all %}
+                    {% for category in post.category.all %}
+                        {{ category.name }}
+                    {% endfor %}
+                    {% else %}
+                        Без категории
+                    {% endif %}
+                    </td>
            </tr>
         {% endfor %}
+    
 
     </table>
 {% else %}
@@ -55,4 +66,14 @@ Posts
        {% endif %}
    {% endif %}
 
+{% if is_not_category %}
+    <form method="post" action="{% url 'subscribe' selected_category.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit">
+                            Подписаться на категорию
+                        </button>
+                    </form>
+
+{% endif %}
 {% endblock content %}

@@ -1,6 +1,6 @@
 from django.urls import path
 # Импортируем созданное нами представление
-from .views import PostsList, PostDetail,Post_Search_List
+from .views import PostsList, PostDetail,Post_Search_List, subscribe
 from . import views
 
 
@@ -24,4 +24,7 @@ urlpatterns = [
     path('articles/create/', views.ArticleCreateView.as_view(), name='article_create'),
     path('articles/<int:pk>/edit/', views.ArticleUpdateView.as_view(), name='article_edit'),
     path('articles/<int:pk>/delete/', views.ArticleDeleteView.as_view(), name='article_delete'),
-]
+
+    # path('search/subscribe/',views.subscribe, name = 'subscribe')
+    path('category/<int:category_id>/subscribe/', subscribe, name='subscribe'),
+]       

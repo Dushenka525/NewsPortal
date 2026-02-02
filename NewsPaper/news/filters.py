@@ -1,7 +1,8 @@
-from django_filters import FilterSet, CharFilter, DateFilter
+from django_filters import FilterSet, CharFilter, DateFilter, ModelMultipleChoiceFilter, ModelChoiceFilter
 from django import forms
+
 import django_filters
-from .models import Post
+from .models import Post,Category
 
 class PostFilter(FilterSet):
     author_username = CharFilter(field_name='author__author__username', lookup_expr='icontains')
@@ -13,6 +14,15 @@ class PostFilter(FilterSet):
             'type': 'date',
         })
     )
+    category = ModelChoiceFilter(
+    queryset=Category.objects.all(),
+    field_name='category',
+    lookup_expr='exact',  # или 'in' - но для ModelMultipleChoiceFilter обычно используется 'exact' (которое на самом деле дает __in для списка)
+    label='Категория',
+    widget=forms.Select(attrs={'class': 'form-control'})  # или другой виджет
+)
+    
+
     class Meta:
         model = Post
         fields = {

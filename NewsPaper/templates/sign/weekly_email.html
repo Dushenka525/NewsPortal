@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новые статьи за неделю</title>
+</head>
+<body>
+    <div class="header">
+        <h1>Здравствуйте, {{ user.username }}!</h1>
+        <p>За последнюю неделю (с {{ week_start }} по {{ week_end }}) 
+           в ваших подписках появилось <strong>{{ posts_count }}</strong> новых статей:</p>
+    </div>
+    
+    {% for item in posts_with_urls %}
+    <div class="post">
+        <h2 class="post-title">{{ item.post.heading }}</h2>
+        
+        {% if item.post.author %}
+        <p><strong>Автор:</strong> {{ item.post.author.username }}</p>
+        {% endif %}
+        
+        <p class="post-excerpt">{{ item.post.text|truncatechars:200 }}</p>
+        
+        <p><strong>Категории:</strong> 
+            {% for category in item.post.category.all %}
+                {{ category.name }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+        </p>
+        
+        <a href="{{ item.url }}" class="post-link">Читать статью полностью</a>
+    </div>
+    {% endfor %}
+    
+    <div class="footer">
+        <p>Вы получили это письмо, потому что подписаны на обновления в категориях нашего сайта.</p>
+        <p>Если вы не хотите получать эти уведомления, <a href="http://{{ SITE_DOMAIN }}/unsubscribe/">отпишитесь</a> от рассылки.</p>
+        <p>© {% now "Y" %} Ваш сайт. Все права защищены.</p>
+    </div>
+</body>
+</html>

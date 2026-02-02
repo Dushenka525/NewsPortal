@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ post.heading }}</title>
+</head>
+<body>  
+        <div class="content">
+            <h2>Здравствуй, {{ username }}. Новая статья в твоём любимом разделе!</h2>      
+            <h3>{{ post.heading }}</h3>
+            <p>{{ post.text|truncatechars:50 }}</p>
+            <a href="{{ absolute_url }}">Ссылка на статью</a>
+        </div>
+        
+</body>
+</html>
