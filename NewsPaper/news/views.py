@@ -1,7 +1,7 @@
 from django.shortcuts import render
 # Create your views here.
 from django.urls import reverse_lazy
-from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView, View
 from .filters import PostFilter
 from .models import Post, Category
 from .forms import PostForm
@@ -316,3 +316,5 @@ def subscribe(request, category_id):
     next_url = request.POST.get('next')
     return redirect(next_url) 
     # return redirect(request.path)
+
+    
