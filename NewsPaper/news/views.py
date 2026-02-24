@@ -316,5 +316,3 @@ def subscribe(request, category_id):
     next_url = request.POST.get('next')
     return redirect(next_url) 
     # return redirect(request.path)
-
-    

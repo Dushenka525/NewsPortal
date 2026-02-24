@@ -3,6 +3,9 @@ from .resource import *
 from django.contrib.auth.models import User
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.urls import reverse
+from django.core.cache import cache
+
+
 # Create your models here.
 class Author(models.Model):
     author = models.OneToOneField(User, on_delete=models.CASCADE)
@@ -68,6 +71,11 @@ default=0
 
     def get_absolute_url(self):
         return reverse('post_detail', kwargs={"pk": self.pk})
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs) # сначала вызываем метод родителя, чтобы объект сохранился
+        cache.delete(f'post-{self.pk}') # затем удаляем его из кэша, чтобы сбросить его
+
 
 class PostCategory(models.Model):
     post = models.ForeignKey(Post, on_delete=models.CASCADE)

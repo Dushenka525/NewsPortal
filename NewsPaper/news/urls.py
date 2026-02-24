@@ -2,6 +2,7 @@ from django.urls import path
 # Импортируем созданное нами представление
 from .views import PostsList, PostDetail,Post_Search_List, subscribe
 from . import views
+from django.views.decorators.cache import cache_page
 
 
 #    # path — означает путь.
@@ -12,7 +13,7 @@ from . import views
 #    # Для этого вызываем метод as_view.
 
 urlpatterns = [
-    path('', PostsList.as_view(), name = 'post_list'),
+    path('', cache_page(60)(PostsList.as_view()), name = 'post_list'),
     path('<int:pk>/', PostDetail.as_view(), name = 'post_detail'),
     path('search/', Post_Search_List.as_view(), name = 'post_search_list'),
     # Новости

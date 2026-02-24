@@ -178,3 +178,134 @@ CELERY_RESULT_BACKEND = 'redis://:ioSnZJ0nHMa4otZKfW1GvpZYNQg6mdar@redis-16256.c
 CELERY_ACCEPT_CONTENT = ['application/json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
+
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        'LOCATION': os.path.join(BASE_DIR, 'cache_files'), # Указываем, куда будем сохранять кэшируемые файлы! Не забываем создать папку cache_files внутри папки с manage.py!
+    }
+}
+
+import logging
+
+# Кастомный форматтер для консоли
+class ConsoleFormatter(logging.Formatter):
+
+    def format(self, record):
+
+        asctime = self.formatTime(record, self.datefmt)
+        message = record.getMessage()
+        s = f"{asctime} {record.levelname} {message}"
+
+
+        if record.levelno >= logging.WARNING:
+            s += f" ({record.pathname})"
+
+        if record.levelno >= logging.ERROR and record.exc_info:
+            s += "\n" + self.formatException(record.exc_info)
+
+        return s
+
+
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'style' : '{', 
+    'formatters': {
+        'console': {
+            '()': ConsoleFormatter,
+        },
+        'warning' :{
+            'format' : '%(pathname)s %(asctime)s %(levelname)s %(message)s',
+        },
+        'general' : {
+            'format' : '%(asctime)s %(levelname)s %(module)s %(message)s',
+        },
+        'errors': {
+            'format': '%(asctime)s %(levelname)s %(message)s %(pathname)s\n%(exc_info)s',
+        },
+        'security' : {
+            'format' : '%(asctime)s %(levelname)s %(module)s %(message)s',
+        },
+        'mail' : {
+            'format': '%(asctime)s %(levelname)s %(message)s %(pathname)s',
+        }
+    },
+
+    'filters': {
+        'require_debug_true': {
+            '()': 'django.utils.log.RequireDebugTrue',
+        },
+        'require_debug_false': {
+            '()': 'django.utils.log.RequireDebugFalse',
+        },
+    },
+    'handlers': {
+        'console': {
+            'level': 'DEBUG',
+            'filters': ['require_debug_true'],
+            'class': 'logging.StreamHandler',
+            'formatter': 'console'
+        },
+        'general' : {
+            'level': 'INFO',
+            'filename': 'general.log',
+            'filters' : ['require_debug_false'],
+            'class': 'logging.FileHandler',
+            'formatter' : 'general'
+
+        },
+        'errors': {
+            'level': 'ERROR',
+            'class': 'logging.FileHandler',
+            'filename': 'errors.log',
+            'formatter' : 'errors'
+
+        },
+        'security': {
+            'formatter' : 'security',
+            'class': 'logging.FileHandler',
+            'filename': 'security.log'
+        },
+        'mail_admins': {
+            'level': 'ERROR',
+            'class': 'django.utils.log.AdminEmailHandler',
+            'filters' : ['require_debug_false'],
+            'formatter': 'mail',
+        },
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console', 'general'],
+            'propagate': True,
+            'level': 'DEBUG',
+        },
+        'django.request': {
+            'handlers': ['mail_admins'],
+            'level': 'ERROR',
+            'propagate': True,
+        },
+        'django.server' : {
+            'handlers': ['errors'],
+            'level': 'ERROR',
+            'propagate': True,
+        },
+        'django.template' : {
+            'handlers': ['errors'],
+            'level': 'ERROR',
+            'propagate': True,
+        },
+        'django.db.backends' : {
+            'handlers': ['errors'],
+            'level': 'ERROR',
+            'propagate': True,
+        },
+        'django.security' : {
+            'handlers': ['errors'],
+            'level': 'DEBUG',
+            'propagate': True,
+        },
+        
+    }
+}
